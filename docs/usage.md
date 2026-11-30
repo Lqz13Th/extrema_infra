@@ -94,7 +94,7 @@ see [TLS Setup](#tls-setup).
 [dependencies]
 # Local workspace development:
 extrema_infra = { path = "../extrema_infra" }
-tokio = { version = "1.53", features = ["full"] }
+tokio = { version = "1.54", features = ["full"] }
 rustls = { version = "0.23", features = ["aws-lc-rs"] }
 tracing = "0.1"
 tracing-subscriber = "0.3"
