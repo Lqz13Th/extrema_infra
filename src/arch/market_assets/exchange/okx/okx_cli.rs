@@ -167,11 +167,12 @@ impl LobPrivateRest for OkxCli {
     async fn get_order_history(
         &self,
         inst: &str,
+        inst_type: Option<InstrumentType>,
         start_time_us: Option<u64>,
         end_time_us: Option<u64>,
         limit: Option<u32>,
     ) -> InfraResult<Vec<OrderDetailData>> {
-        self._get_order_history(inst, start_time_us, end_time_us, limit)
+        self._get_order_history(inst, inst_type, start_time_us, end_time_us, limit)
             .await
     }
 }
@@ -1481,13 +1482,16 @@ impl OkxCli {
     async fn _get_order_history(
         &self,
         inst: &str,
+        inst_type: Option<InstrumentType>,
         start_time_us: Option<u64>,
         end_time_us: Option<u64>,
         limit: Option<u32>,
     ) -> InfraResult<Vec<OrderDetailData>> {
+        let inst_type = okx_order_history_inst_type(inst_type)?;
+
         let raw = self
             .get_order_history_raw(OkxOrderHistoryReq {
-                inst_type: "SWAP".into(),
+                inst_type: inst_type.into(),
                 inst_id: Some(cli_perp_to_okx_inst(inst)),
                 begin: start_time_us.map(micros_to_millis),
                 end: end_time_us.map(micros_to_millis),

@@ -165,6 +165,7 @@ pub trait LobPrivateRest: Send + Sync {
     fn get_order_history(
         &self,
         _inst: &str,
+        _inst_type: Option<InstrumentType>,
         _start_time_us: Option<u64>,
         _end_time_us: Option<u64>,
         _limit: Option<u32>,

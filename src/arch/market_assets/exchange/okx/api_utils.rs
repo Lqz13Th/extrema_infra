@@ -184,6 +184,20 @@ pub fn get_okx_timestamp() -> String {
     format!("{}.{:03}", seconds, millis)
 }
 
+pub(crate) fn okx_order_history_inst_type(
+    inst_type: Option<InstrumentType>,
+) -> InfraResult<&'static str> {
+    match inst_type.unwrap_or(InstrumentType::Perpetual) {
+        InstrumentType::Spot => Ok("SPOT"),
+        InstrumentType::Futures => Ok("FUTURES"),
+        InstrumentType::Perpetual => Ok("SWAP"),
+        InstrumentType::Options => Ok("OPTION"),
+        InstrumentType::Unknown => Err(InfraError::ApiCliError(
+            "Unknown OKX instrument type for order history".into(),
+        )),
+    }
+}
+
 pub fn cli_perp_to_okx_inst(symbol: &str) -> String {
     let upper = symbol.to_uppercase();
     if let Some((pair, expiry)) = upper.rsplit_once("_FUT_") {
@@ -770,5 +784,27 @@ mod tests {
             req.to_query_body(),
             "instId=BTC-USDT-SWAP&ordId=12345&clOrdId=entry-1"
         );
+    }
+
+    #[test]
+    fn maps_order_history_instrument_types() {
+        assert_eq!(
+            okx_order_history_inst_type(Some(InstrumentType::Spot)).unwrap(),
+            "SPOT"
+        );
+        assert_eq!(
+            okx_order_history_inst_type(Some(InstrumentType::Futures)).unwrap(),
+            "FUTURES"
+        );
+        assert_eq!(
+            okx_order_history_inst_type(Some(InstrumentType::Perpetual)).unwrap(),
+            "SWAP"
+        );
+        assert_eq!(
+            okx_order_history_inst_type(Some(InstrumentType::Options)).unwrap(),
+            "OPTION"
+        );
+        assert_eq!(okx_order_history_inst_type(None).unwrap(), "SWAP");
+        assert!(okx_order_history_inst_type(Some(InstrumentType::Unknown)).is_err());
     }
 }
