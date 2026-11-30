@@ -161,12 +161,13 @@ impl LobPrivateRest for LobClients {
     async fn get_order_history(
         &self,
         inst: &str,
+        inst_type: Option<InstrumentType>,
         start_time_us: Option<u64>,
         end_time_us: Option<u64>,
         limit: Option<u32>,
     ) -> InfraResult<Vec<OrderDetailData>> {
         dispatch!(self, c => {
-            c.get_order_history(inst, start_time_us, end_time_us, limit)
+            c.get_order_history(inst, inst_type, start_time_us, end_time_us, limit)
                 .await
         })
     }
@@ -240,7 +241,7 @@ mod tests {
         ));
         assert!(matches!(
             binance_cm
-                .get_order_history("BTC_USD_PERP", None, None, None)
+                .get_order_history("BTC_USD_PERP", None, None, None, None)
                 .await,
             Err(InfraError::Unimplemented)
         ));

@@ -171,6 +171,7 @@ impl LobPrivateRest for BinanceUmCli {
     async fn get_order_history(
         &self,
         inst: &str,
+        _inst_type: Option<InstrumentType>,
         start_time_us: Option<u64>,
         end_time_us: Option<u64>,
         limit: Option<u32>,
