@@ -361,7 +361,7 @@ extrema_infra = { version = "0.7", features = ["all"] }
 # extrema_infra = { path = "../extrema_infra", features = ["all"] }
 
 # Tokio async runtime
-tokio = { version = "1.53", features = ["full"] }
+tokio = { version = "1.54", features = ["full"] }
 
 # TLS / Cryptography
 rustls = { version = "0.23", features = ["aws-lc-rs"] }
