@@ -78,7 +78,7 @@ directly sharing mutable state.
 
 ```mermaid
 flowchart TB
-    EXS["N Exchanges<br/>Binance / OKX / Gate / Hyperliquid<br/>+ custom venues"]
+    EXS["Exchanges<br/>Built-in + custom"]
 
     subgraph RT["Extrema Infra runtime"]
 
@@ -210,7 +210,8 @@ Instrument naming conventions:
 The extrema_infra crate provides the core traits to implement trading strategies:
 
 - **Strategy**  
-  Entry point of your strategy. Defines how it executes and spawns tasks.
+  Initializes a strategy module before task workers start. Applications
+  register tasks through `EnvBuilder`.
 
 - **EventHandler**
   - handle timer or alternative task events.

@@ -483,32 +483,52 @@ Implement `LobWsDecoder`, register it with `EnvBuilder::with_ws_decoder`, and
 declare its tasks on `Market::Custom(MyVenueWs::ID)`. No exchange feature is
 needed.
 
+The example decoder uses Serde to parse JSON. Add these direct dependencies to
+your application manifest.
+
+```toml
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+```
+
 ```rust,no_run
+use std::sync::Arc;
+
 use extrema_infra::prelude::*;
-# use std::sync::Arc;
-# #[derive(serde::Deserialize)]
-# struct MyBbo;
-# impl IntoWsData for MyBbo {
-#     type Output = Vec<WsLob>;
-#     fn into_ws(self) -> Self::Output {
-#         Vec::new()
-#     }
-# }
-# fn decode_bbo(frame: &[u8]) -> serde_json::Result<MyBbo> {
-#     serde_json::from_slice(frame)
-# }
-# #[derive(Clone)]
-# struct MyStrategy;
-# impl Strategy for MyStrategy {
-#     async fn initialize(&mut self) {}
-# }
-# impl CommandEmitter for MyStrategy {
-#     fn command_init(&mut self, _registry: Arc<CommandRegistry>) {}
-#     fn command_registry(&self) -> Arc<CommandRegistry> {
-#         Arc::new(CommandRegistry::default())
-#     }
-# }
-# impl EventHandler for MyStrategy {}
+
+// Replace this schema and conversion with the venue's BBO payload.
+#[derive(serde::Deserialize)]
+struct MyBbo;
+
+impl IntoWsData for MyBbo {
+    type Output = Vec<WsLob>;
+
+    fn into_ws(self) -> Self::Output {
+        Vec::new()
+    }
+}
+
+fn decode_bbo(frame: &[u8]) -> serde_json::Result<MyBbo> {
+    serde_json::from_slice(frame)
+}
+
+#[derive(Clone)]
+struct MyStrategy;
+
+impl Strategy for MyStrategy {
+    async fn initialize(&mut self) {}
+}
+
+impl CommandEmitter for MyStrategy {
+    fn command_init(&mut self, _registry: Arc<CommandRegistry>) {}
+
+    fn command_registry(&self) -> Arc<CommandRegistry> {
+        Arc::new(CommandRegistry::default())
+    }
+}
+
+impl EventHandler for MyStrategy {}
 
 #[derive(Clone)]
 struct MyVenueWs;
@@ -526,23 +546,23 @@ impl LobWsDecoder for MyVenueWs {
     }
 }
 
-# fn main() -> InfraResult<()> {
-let lob_task = WsTaskInfo {
-    market: Market::Custom(MyVenueWs::ID),
-    ws_channel: WsChannel::Lob(None),
-    filter_channels: false,
-    chunk: 1,
-    task_base_id: Some(1),
-};
+fn main() -> InfraResult<()> {
+    let lob_task = WsTaskInfo {
+        market: Market::Custom(MyVenueWs::ID),
+        ws_channel: WsChannel::Lob(None),
+        filter_channels: false,
+        chunk: 1,
+        task_base_id: Some(1),
+    };
 
-let env = EnvBuilder::new()
-    .with_ws_decoder(MyVenueWs)
-    .with_task(lob_task)
-    .with_strategy_module(MyStrategy)
-    .build()?;
-# let _ = env;
-# Ok(())
-# }
+    let _env = EnvBuilder::new()
+        .with_ws_decoder(MyVenueWs)
+        .with_task(lob_task)
+        .with_strategy_module(MyStrategy)
+        .build()?;
+
+    Ok(())
+}
 ```
 
 - `ws_channel` runs once per connection. It picks a decode function for the
